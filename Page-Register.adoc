@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: MPL-2.0
+= Human Page Register
+:page-id: WIKI-REG-001
+:page-title: Human Page Register
+:page-audience: Contributors and auditors
+:page-maturity: DRAFT
+:page-owner: Documentation workstream
+:page-last-reviewed: 2026-08-07
+:page-next-review: 2026-11-07
+
+NOTE: Generated from link:https://github.com/metadatastician/progblocks/blob/main/docs/wiki/_Page-Register.adoc[`docs/wiki/_Page-Register.adoc`] at `7708ba8`. Edit that file, not this page: the next publish overwrites it.
+
+[cols="1,3",options="header"]
+|===
+|Field |Value
+|Page ID |{page-id}
+|Title |{page-title}
+|Audience |{page-audience}
+|Maturity |{page-maturity}
+|Owner |{page-owner}
+|Last reviewed |{page-last-reviewed}
+|Next review |{page-next-review}
+|===
+
+The machine-readable authority for page metadata is
+link:https://github.com/metadatastician/progblocks/blob/main/programme/wiki-page-register.toml[`programme/wiki-page-register.toml`].
+`tools/check-wiki-health.sh` cross-checks every row below against that
+file and against each page's own `:page-id:` attribute.
+
+[cols="2,3,2,2",options="header"]
+|===
+|Page ID |Page |Audience |Current maturity
+|WIKI-HOME-001 |link:Home[Home] |All |DRAFT
+|WIKI-USR-001 |link:Getting-Started[Getting Started] |Users and integrators |DRAFT
+|WIKI-USR-002 |link:Authoring-Blocks[Authoring Blocks] |Users and integrators |DRAFT
+|WIKI-USR-003 |link:Feature-Status[Feature Status] |All |VERIFIED
+|WIKI-DEV-001 |link:Architecture[Architecture] |Developers |VERIFIED
+|WIKI-DEV-002 |link:Testing[Testing] |Developers |VERIFIED
+|WIKI-DEV-003 |link:CI-CD[CI/CD] |Developers and maintainers |VERIFIED
+|WIKI-DEV-004 |link:Accessibility[Accessibility] |Developers and users/integrators |VERIFIED
+|WIKI-CON-001 |link:Contributing-Guide[Contributing Guide] |Contributors |DRAFT
+|===

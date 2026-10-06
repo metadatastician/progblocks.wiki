@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: MPL-2.0
+= Architecture
+:page-id: WIKI-DEV-001
+:page-title: Architecture
+:page-audience: Developers
+:page-maturity: VERIFIED
+:page-owner: Documentation workstream
+:page-last-reviewed: 2026-10-05
+:page-next-review: 2026-11-07
+
+NOTE: Generated from link:https://github.com/metadatastician/progblocks/blob/main/docs/wiki/developers/Architecture.adoc[`docs/wiki/developers/Architecture.adoc`] at `7708ba8`. Edit that file, not this page: the next publish overwrites it.
+
+[cols="1,3",options="header"]
+|===
+|Field |Value
+|Page ID |{page-id}
+|Title |{page-title}
+|Audience |{page-audience}
+|Maturity |{page-maturity}
+|Owner |{page-owner}
+|Last reviewed |{page-last-reviewed}
+|Next review |{page-next-review}
+|===
+
+== Module map
+
+There are no runtime dependencies, and `src/prog-block.js` imports
+nothing. Two dev dependencies, `happy-dom` and
+`@happy-dom/global-registrator` (see `package.json`), provide the DOM for
+the test suite, which runs under `bun test`. ESM throughout. Line counts
+below are approximate (2026-10-05; the component file was still being
+edited).
+
+[cols="3,1,4",options="header"]
+|===
+|File |Lines |Role
+
+|`src/prog-block.js`
+|~440
+|The `<prog-block>` custom element. This is the whole component: light-DOM
+reading, the shadow-tree build, in-place patches, the tabs
+keyboard model, variable inputs, copy, `group` sync, the opt-in
+`persist` storage, and the light-DOM observer.
+
+|`src/prog-block.css`
+|~160
+|Shadow-DOM stylesheet, every colour a `--pb-*` custom property. Loaded
+via a `<link>` whose URL is resolved against the module
+(`new URL('./prog-block.css', import.meta.url)`), so it works at any
+host-page depth.
+
+|`src/k9-validator.js`
+|54
+|**Unused.** `K9Validator` class + a `defaultValidator` instance.
+`validateNickel()` and `executeJustTask()` return success
+unconditionally. Nothing imports the module (since 2026-10-05; it used to
+be imported by `prog-block.js` but never called).
+
+|`index.html`
+|56
+|Demo page with several `<prog-block>` elements, including a `group`
+pair and an inline `glyph-mode` example.
+
+|`contracts.ncl`
+|20
+|Nickel self-description (5 fields). Not consumed by any build or CI
+step beyond an optional `just check`.
+
+|`package.k9`
+|20
+|Declarative K9 manifest. Nothing in the repository consumes it.
+
+|`progblocks-launcher.sh`
+|466
+|**Generated** by `launch-scaffolder` from `progblocks.launcher_praxis.deed`;
+marked "do not edit". Currently non-functional — see
+link:CI-CD[CI/CD] for the launcher defects; this is an upstream
+generator bug, not something to hand-fix here.
+|===
+
+Deleted on 2026-10-05 as out of charter: `src/modules/exporter.js`,
+`src/modules/smart-paste.js`, `src/modules/view-manager.js`, and
+`tests/prog-block.test.js`.
+
+Deleted on 2026-10-05 when A2ML was retired estate-wide: the unimported
+`src/a2ml-parser.js` stub and `assets/tree-sitter-a2ml.wasm`, a 118-byte
+ASCII placeholder that was never WebAssembly. No A2ML parser is planned.
+
+== Render model
+
+`ProgBlock` builds its shadow tree **once**, on first connect, and then
+patches it in place; it rebuilds only when the authored light DOM
+changes (step 5). It never assigns `innerHTML`.
+
+1. `connectedCallback()` runs `_readLightDom()` (reads each
+   `template[data-variant]`'s `content.textContent`, dedents it, and
+   tokenises it into text and `{{ variable }}` segments) and `_build()`
+   (creates the header and tablist, the variable fieldset, the gutter,
+   the code panel and the status region with `createElement`). A
+   `_built` flag stops this running again. With `persist` and `group`
+   both set, a variant name remembered in `localStorage`
+   (`progblocks:variant:<group>`) is selected first, ahead of the
+   `variant` attribute; every storage access is in `try`/`catch`.
+2. Switching variant calls `_renderVariant()`, which updates
+   `aria-selected`, the roving `tabindex` and `aria-labelledby`, and
+   replaces only the children of `<code>` with fresh text nodes and
+   variable `<span>`s.
+3. Typing in a variable input calls `setVariable()`, which updates only
+   that variable's `<span>`s via `textContent` (`_renderValues()`) and the
+   line-number gutter if the line count changed. The `<input>` itself is
+   never replaced, so focus and caret survive.
+4. Observed attributes (`variant`, `line-numbers`, `language`, `group`)
+   are applied as targeted patches in `attributeChangedCallback()`.
+5. A `MutationObserver` on the host (`childList`, `subtree`,
+   `characterData`, and the `data-variant` attribute) calls
+   `_scheduleRefresh()`, which coalesces a burst of mutations into one
+   `refresh()` per microtask. `refresh()` (public) re-reads the light
+   DOM, replaces the shadow tree via `_build()`, and restores the
+   selected variant by name and the reader's values. The observer
+   disconnects in `disconnectedCallback()`. Edits to a template's
+   `.content` fragment are invisible to observers; the host calls
+   `refresh()` after one.
+
+Consequences:
+
+* **No markup injection.** Every piece of author or reader text —
+  code, tab labels, variable names and values — goes in via
+  `textContent` or attribute setters. Tests:
+  `tests/component.test.js` › `untrusted content is never rendered as
+  markup`.
+* **Focus is stable.** Test: `typing keeps the same input element and
+  updates the code in place`.
+* **Listeners are attached at build time**, to nodes that live until the
+  next rebuild (step 5) or the element's removal.
+* ~~**Light-DOM changes after first connect are ignored**~~ — observed
+  since 2026-10-05 (`DEBT.adoc` C14, cleared). The cost: a rebuild
+  replaces the variable inputs, so focus inside the block is lost when
+  the authored content changes. Tests: `authored content that changes
+  after render`.
+* **Persistence is opt-in and minimal**: only the variant name, only
+  with `persist`, only for reader-initiated selections; other open
+  tabs follow via the `storage` event, without echo. Tests: `remembering the reader's variant`.
+
+All of this is unit-tested under happy-dom. Checked once by hand in headless Chromium on 2026-10-05: persist
+survived a reload, group sync and arrow keys worked, and a live template
+swap kept the variant and typed value. It has not been profiled.
+
+== Unused code
+
+All of `src/k9-validator.js` is never imported by the component.
+(`src/a2ml-parser.js`, likewise unimported, was deleted on 2026-10-05.)
+The variable syntax the component actually supports is defined by `tokenize()` in `src/prog-block.js`.

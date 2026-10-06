@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: MPL-2.0
+= ProgBlocks Wiki
+:page-id: WIKI-HOME-001
+:page-title: ProgBlocks Wiki
+:page-audience: All
+:page-maturity: DRAFT
+:page-owner: Documentation workstream
+:page-last-reviewed: 2026-10-05
+:page-next-review: 2026-11-07
+:toc: left
+
+NOTE: Generated from link:https://github.com/metadatastician/progblocks/blob/main/docs/wiki/Home.adoc[`docs/wiki/Home.adoc`] at `7708ba8`. Edit that file, not this page: the next publish overwrites it.
+
+[cols="1,3",options="header"]
+|===
+|Field |Value
+|Page ID |{page-id}
+|Title |{page-title}
+|Audience |{page-audience}
+|Maturity |{page-maturity}
+|Owner |{page-owner}
+|Last reviewed |{page-last-reviewed}
+|Next review |{page-next-review}
+|===
+
+== Canonical-source rule
+
+`docs/wiki/` is canonical. The GitHub wiki for this repository is a
+generated mirror of this tree, built by `bun tools/publish-wiki.mjs
+<wiki-clone>` and pushed by hand; each mirrored page names the commit it
+was built from. Never edit the GitHub wiki directly: the next publish
+overwrites it. If the two ever disagree, `docs/wiki/` wins.
+
+== Current state — read this first
+
+[IMPORTANT]
+====
+ProgBlocks is **pre-alpha**. Nothing has been released. Every version
+field says `0.3.0`, a pre-release number with no tag behind it. Treat
+the component itself as experimental.
+
+`src/prog-block.js` previously carried a fatal named-import mismatch
+(`import { validateK9 }` from a module that exports only
+`K9Validator` and `defaultValidator`) — a link-time `SyntaxError` that
+kept the module graph from ever finishing loading, so the
+`prog-block` custom element never registered and every `<prog-block>`
+on a page using the `src/` tree was inert. That was fixed, and since
+2026-10-05 `src/prog-block.js` imports nothing at all;
+`tests/registration.test.js` asserts `customElements.get('prog-block')`
+is defined so this class of bug cannot regress silently.
+
+On 2026-10-05 the component was rewritten (branch
+`feat/render-core-variants-vars`): it renders all text through
+`textContent` (closing the former XSS surface), keeps focus while you
+type, resolves its stylesheet against its own module URL, and follows
+the WAI-ARIA tabs pattern. Its behaviour is unit-tested under happy-dom
+(`bun test`, 49 tests), and the demo passes an axe-core audit in
+headless Chromium (`just a11y`); it has **not** been checked with a
+screen reader.
+====
+
+See link:Feature-Status[Feature Status] for a full,
+evidence-based table of what actually works.
+
+== ProgBlocks in one paragraph
+
+ProgBlocks is a dependency-free web component (`<prog-block>`) for
+variant-aware, personalisable code examples in technical documentation
+and wikis: variant tabs (e.g. OS or shell flavours of a command), kept in
+step across blocks with `group`, `{{ variable }}` substitution with
+optional inline defaults, and Copy and Download buttons for the personalised
+text. It is not an editor, linter or data converter — the inline editor,
+placeholder linter, split view, smart paste and JSON/CSV/Nickel export were removed
+on 2026-10-05. It was conceived for BerryWiki
+(`metadatastician/berrywiki`) and decoupled by design so it can be
+dropped into other static sites — see
+link:Getting-Started[Getting Started].
+
+== Choose your route
+
+* link:Getting-Started[**Users and integrators**] — how to
+  drop `<prog-block>` into a page, and what has and has not been
+  checked about embedding it elsewhere.
+* link:Authoring-Blocks[**Authoring blocks**] — the
+  `<template data-variant="…">` model, escaping, variables, groups, and
+  the script API.
+* link:Architecture[**Developers**] — the module map,
+  which files are unused stubs, and the build-once render model.
+* link:Contributing-Guide[**Contributors**] — how to
+  send a change, pointing at the root `CONTRIBUTING.md`.
+
+== Everyone should read this
+
+* link:Feature-Status[Feature Status] — Works / Partial /
+  Broken / Absent / Removed for every feature, with evidence.
+* link:Accessibility[Accessibility] — what is
+  implemented, what is only unit-tested rather than verified, and an
+  explicit statement that the top WCAG conformance tier is **not** met
+  despite historic claims.
+
+== Wiki bookkeeping
+
+* link:_Sidebar[Wiki Navigation]
+* link:Page-Register[Human Page Register]
+* The machine-readable register is
+  link:https://github.com/metadatastician/progblocks/blob/main/programme/wiki-page-register.toml[`programme/wiki-page-register.toml`],
+  checked by `tools/check-wiki-health.sh`.
