@@ -9,7 +9,7 @@
 :page-next-review: 2026-11-07
 :toc: left
 
-NOTE: Generated from link:https://github.com/metadatastician/progblocks/blob/main/docs/wiki/Home.adoc[`docs/wiki/Home.adoc`] at `4f89ba1`. Edit that file, not this page: the next publish overwrites it.
+NOTE: Generated from link:https://github.com/metadatastician/progblocks/blob/main/docs/wiki/Home.adoc[`docs/wiki/Home.adoc`] at `d646997`. Edit that file, not this page: the next publish overwrites it.
 
 [cols="1,3",options="header"]
 |===
